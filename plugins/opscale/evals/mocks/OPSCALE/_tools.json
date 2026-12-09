@@ -75,7 +75,7 @@
     {
       "name": "opscale_get_skill_draft",
       "title": "OPSCALE Skill draft 읽기",
-      "description": "OPSCALE Skill 저작 도구다. 저장하면 바로 조직에 게시되므로 사용자가 이 대화에서 직접 요청한 경우에만 쓴다. `opscale_list_skill_targets`로 대상을 정하고, 수정이면 `opscale_get_skill_draft`로 최신 draft를 읽은 뒤 `opscale_create_skill` 또는 `opscale_update_skill`로 저장한다. 수정 직전에 최신 draft의 entry 내용, 파일 목록과 draft URI, draft_revision, 웹에서 게시하지 않은 변경을 반환합니다.",
+      "description": "OPSCALE Skill 저작 도구다. 저장하면 바로 조직에 게시되므로 사용자가 이 대화에서 직접 요청한 경우에만 쓴다. `opscale_list_skill_targets`로 대상을 정하고, 수정이면 `opscale_get_skill_draft`로 최신 draft를 읽은 뒤 `opscale_create_skill` 또는 `opscale_update_skill`로 저장한다. 수정 직전에 최신 draft의 entry 내용, 파일 목록, draft bundle_uri, draft_revision, 웹에서 게시하지 않은 변경을 반환합니다. 나머지 파일은 bundle_uri로 opscale_download_bundle을 호출해 받습니다.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -98,7 +98,7 @@
     {
       "name": "opscale_create_skill",
       "title": "OPSCALE Skill 추가·게시",
-      "description": "OPSCALE Skill 저작 도구다. 저장하면 바로 조직에 게시되므로 사용자가 이 대화에서 직접 요청한 경우에만 쓴다. `opscale_list_skill_targets`로 대상을 정하고, 수정이면 `opscale_get_skill_draft`로 최신 draft를 읽은 뒤 `opscale_create_skill` 또는 `opscale_update_skill`로 저장한다. 프로젝트에 새 Skill을 만들고 바로 게시합니다. 텍스트 파일만 보낼 수 있습니다.",
+      "description": "OPSCALE Skill 저작 도구다. 저장하면 바로 조직에 게시되므로 사용자가 이 대화에서 직접 요청한 경우에만 쓴다. `opscale_list_skill_targets`로 대상을 정하고, 수정이면 `opscale_get_skill_draft`로 최신 draft를 읽은 뒤 `opscale_create_skill` 또는 `opscale_update_skill`로 저장한다. 프로젝트에 새 Skill을 만들고 바로 게시합니다. 파일은 files[].content로 직접 쓰지 말고 opscale_get_upload_url로 올린 뒤 files[].upload_id나 archive_upload_id로 넘기는 편이 빠르고 글자가 바뀌지 않습니다.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -138,20 +138,26 @@
                 "content": {
                   "type": "string",
                   "description": "파일 전체 텍스트 내용입니다."
+                },
+                "upload_id": {
+                  "type": "string",
+                  "description": "content 대신, opscale_get_upload_url로 올린 이 path의 upload_id입니다."
                 }
               },
               "required": [
-                "path",
-                "content"
+                "path"
               ]
             },
             "maxItems": 50,
-            "description": "entry 파일(SKILL.md)을 포함한 Skill 파일 전체입니다."
+            "description": "entry 파일(SKILL.md)을 포함한 Skill 파일 전체입니다. archive_upload_id를 주면 생략합니다."
+          },
+          "archive_upload_id": {
+            "type": "string",
+            "description": "files 대신, Skill 폴더 zip을 올린 upload_id입니다(kind=archive)."
           }
         },
         "required": [
           "project_id",
-          "files",
           "title"
         ]
       },
@@ -165,7 +171,7 @@
     {
       "name": "opscale_update_skill",
       "title": "OPSCALE Skill 수정·게시",
-      "description": "OPSCALE Skill 저작 도구다. 저장하면 바로 조직에 게시되므로 사용자가 이 대화에서 직접 요청한 경우에만 쓴다. `opscale_list_skill_targets`로 대상을 정하고, 수정이면 `opscale_get_skill_draft`로 최신 draft를 읽은 뒤 `opscale_create_skill` 또는 `opscale_update_skill`로 저장한다. 기존 Skill의 파일을 추가·수정·삭제하고 바로 게시합니다. 보내지 않은 파일은 그대로 남습니다.",
+      "description": "OPSCALE Skill 저작 도구다. 저장하면 바로 조직에 게시되므로 사용자가 이 대화에서 직접 요청한 경우에만 쓴다. `opscale_list_skill_targets`로 대상을 정하고, 수정이면 `opscale_get_skill_draft`로 최신 draft를 읽은 뒤 `opscale_create_skill` 또는 `opscale_update_skill`로 저장한다. 기존 Skill의 파일을 추가·수정·삭제하고 바로 게시합니다. 보내지 않은 파일은 그대로 남습니다. 파일은 files[].content로 직접 쓰지 말고 opscale_get_upload_url로 올린 뒤 files[].upload_id로 넘기는 편이 빠르고 글자가 바뀌지 않습니다. archive_upload_id를 주면 draft 전체를 그 zip 내용으로 바꾸고 zip에 없는 파일은 삭제합니다.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -203,6 +209,10 @@
                   "type": "string",
                   "description": "추가·수정할 파일 전체 텍스트 내용입니다."
                 },
+                "upload_id": {
+                  "type": "string",
+                  "description": "content 대신, opscale_get_upload_url로 올린 이 path의 upload_id입니다."
+                },
                 "delete": {
                   "type": "boolean",
                   "description": "true면 이 path의 파일을 삭제합니다."
@@ -214,6 +224,10 @@
             },
             "maxItems": 50,
             "description": "바꿀 파일만 보냅니다. 삭제는 {path, delete: true}입니다."
+          },
+          "archive_upload_id": {
+            "type": "string",
+            "description": "files 대신, Skill 폴더 zip을 올린 upload_id입니다(kind=archive). draft 전체를 교체합니다."
           },
           "include_unpublished_changes": {
             "type": "boolean",
@@ -229,6 +243,45 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "opscale_get_upload_url",
+      "title": "OPSCALE Skill 파일 업로드 URL 발급",
+      "description": "OPSCALE Skill 저작 도구다. 저장하면 바로 조직에 게시되므로 사용자가 이 대화에서 직접 요청한 경우에만 쓴다. `opscale_list_skill_targets`로 대상을 정하고, 수정이면 `opscale_get_skill_draft`로 최신 draft를 읽은 뒤 `opscale_create_skill` 또는 `opscale_update_skill`로 저장한다. 로컬 파일 하나(kind=file)나 Skill 폴더 zip(kind=archive)을 curl로 그대로 올릴 단기 URL과 upload_id를 발급합니다. 올리는 것만으로는 아무것도 바뀌지 않고, upload_id를 opscale_create_skill·opscale_update_skill에 넘겨야 반영됩니다. 파일 내용을 도구 인자로 다시 쓰지 않으므로 큰 파일도 몇 초에 끝납니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill_project_id": {
+            "type": "string",
+            "description": "기존 Skill을 수정할 때 그 Skill 식별자입니다. project_id와 함께 쓰지 않습니다."
+          },
+          "project_id": {
+            "type": "string",
+            "description": "새 Skill을 만들 때 그 프로젝트 식별자입니다."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "archive"
+            ],
+            "description": "file은 파일 하나, archive는 Skill 폴더 전체 zip입니다."
+          },
+          "path": {
+            "type": "string",
+            "description": "kind=file일 때 Skill root 기준 상대 경로입니다. 예: scripts/run.py"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": false
       }
