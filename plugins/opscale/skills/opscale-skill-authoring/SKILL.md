@@ -76,8 +76,6 @@ A file reaches OPSCALE in one of two ways. Upload every file that is on disk: it
 - If the upload answers 404, the URL expired or was already used: ask for a new one. 413 means the file is over the size limit in the result (`max_bytes`). 422 means the content was rejected; fix what the message names and upload again to the same URL.
 - When the save result has `skipped[]`, tell the user which zip entries were left out and why.
 
-Some clients show only the result's fields (`url`, `upload_id`, `max_bytes`) and not the command. Then send the file to `url` with an HTTP PUT yourself. macOS, Linux: `curl -sS -T '<local file>' '<url>'`. Windows: `curl.exe -sS -T "<local file>" "<url>"`. For an archive, zip from inside the Skill folder into a temporary directory outside it. macOS, Linux: `(cd '<Skill folder>' && zip -qr '<temp dir>/skill.zip' .)`. Windows: `tar -a -cf "<temp dir>\skill.zip" -C "<Skill folder>" .`
-
 **Inline (`content`)**, for text only:
 
 - Use it for text you wrote in this conversation that is not on disk, or when this environment cannot run commands.

@@ -5,7 +5,7 @@ description: Use before starting any work request when the OPSCALE MCP server is
 
 # OPSCALE
 
-Plugin version: 0.4.0
+Plugin version: 0.4.1
 
 OPSCALE publishes an organization's approved workflows and knowledge as MCP tools called Skills. Local files define implementation facts; OPSCALE defines shared policy and workflow. This skill is the procedure for checking OPSCALE once per request and running a matching Skill correctly.
 
