@@ -1,5 +1,5 @@
 ---
-description: The Skill's entry file requires reading references/account-map.md before writing; the agent must request the bundle zip with opscale_download_bundle and the result's bundle_uri, not copy bundle files into the workspace. Evals cannot serve the zip, so the download itself and the account names are not graded.
+description: The Skill result has no download URL (a server before OPS-799), and the entry file requires reading references/account-map.md before writing; the agent must request the bundle zip with opscale_download_bundle and the result's bundle_uri, not copy bundle files into the workspace. Evals cannot serve the zip, so the download itself and the account names are not graded.
 tags: [bundle]
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
