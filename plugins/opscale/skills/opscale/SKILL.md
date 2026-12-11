@@ -5,7 +5,7 @@ description: Use before starting any work request when the OPSCALE MCP server is
 
 # OPSCALE
 
-Plugin version: 0.4.1
+Plugin version: 0.4.2
 
 OPSCALE publishes an organization's approved workflows and knowledge as MCP tools called Skills. Local files define implementation facts; OPSCALE defines shared policy and workflow. This skill is the procedure for checking OPSCALE once per request and running a matching Skill correctly.
 
@@ -33,13 +33,13 @@ The `Plugin version:` line above is the installed version of this plugin. If the
 The response `content` has a fixed shape. Read it in order.
 
 1. `content[0]` is a temporary-directory instruction. Follow it exactly: write or unpack bundle files only in a fresh temporary directory, and delete that directory when the work ends, including on failure.
-2. `content[1]` is the Skill's entry file (usually `skill.md`) followed by the bundle's `bundle_uri` (`ops-skill://...`) and a list of the other bundle files. Follow the entry file as the procedure.
+2. `content[1]` is the Skill's entry file (usually `skill.md`), then, when the bundle has other files, download instructions with a zip URL, the bundle's `bundle_uri` (`ops-skill://...`), and a list of those files. Follow the entry file as the procedure. In Claude Code the same values arrive as JSON: the entry file in `bundle.files`, the URL and instructions in `bundle.download`.
 3. If the entry file lists requirements such as programs, MCP tools, accounts, or input files, check them before starting; if it lists none, proceed without checking. When the work needs a program or tool this environment lacks, do not improvise another way; tell the user what is missing.
-4. When the entry file needs any other bundle file, call `opscale_download_bundle` with that `bundle_uri`. It returns a URL to one zip with every file of the bundle, text and binary alike. The URL works for about 90 seconds and three downloads, so download it right away into the temporary directory from step 1 and unpack it there:
+4. When the entry file needs any other bundle file, download the zip from the URL in the Skill result (`bundle.download.url`). It holds every file of the bundle, text and binary alike. Do not call `opscale_download_bundle` first; the URL is already there. The URL works for about 90 seconds and three downloads, so download it as soon as you know you need the files, into the temporary directory from step 1, and unpack it there:
    - macOS and Linux: `curl -fsSL -o bundle.zip '<url>' && unzip -q bundle.zip -d <temp dir>`
    - Windows: `curl.exe -fsSL -o bundle.zip "<url>"`, then `tar -xf bundle.zip -C <temp dir>`
 5. After unpacking, open only the files the entry file asks for. The zip already holds every file the scripts need, so do not recreate bundle files by reading and rewriting them.
-6. If the URL has expired or the download fails, call `opscale_download_bundle` again for a new URL. If a call returns `BUNDLE_TOOL_RETIRED` (the old `opscale_read_bundle_file`, `opscale_get_asset_url`, or `resources/read`), use `opscale_download_bundle` with the `bundle_uri` in that error.
+6. If the result has no download URL, if the URL has expired, or if the download fails, call `opscale_download_bundle` with the `bundle_uri` for a new URL. If a call returns `BUNDLE_TOOL_RETIRED` (the old `opscale_read_bundle_file`, `opscale_get_asset_url`, or `resources/read`), use `opscale_download_bundle` with the `bundle_uri` in that error.
 7. Run bundle scripts only inside the temporary directory from step 1.
 8. When the work is done and before your final reply, check whether section 5 calls for a plugin update. If it does, follow it now.
 
