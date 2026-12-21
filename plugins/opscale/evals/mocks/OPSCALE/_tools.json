@@ -285,6 +285,56 @@
         "idempotentHint": false,
         "openWorldHint": false
       }
+    },
+    {
+      "name": "opscale_list_my_skills",
+      "title": "내 OPSCALE Skill 설정 보기",
+      "description": "내 계정에서 켜고 끌 수 있는 OPSCALE Skill과 현재 상태(enabled)를 돌려줍니다. 꺼 둔 Skill도 함께 나옵니다. 사용자가 어떤 Skill이 켜져 있는지 묻거나 Skill을 켜고 끄려 할 때 먼저 호출해 skill_project_id를 확인합니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "opscale_set_my_skill_enabled",
+      "title": "내 OPSCALE Skill 켜기·끄기",
+      "description": "내 계정에서 OPSCALE Skill을 켜거나 끕니다. 내 도구 목록에만 적용되고 다른 멤버의 설정과 Skill 게시 상태는 바뀌지 않으며, 같은 도구로 다시 켤 수 있습니다. 사용자가 Skill을 켜거나 꺼 달라고 요청했을 때 호출합니다. skill_project_ids에는 opscale_list_my_skills 결과의 값을 넣습니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill_project_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "켜거나 끌 Skill의 skill_project_id 목록. 모두 같은 enabled 값으로 바꿉니다."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "true면 켜고 false면 끕니다."
+          }
+        },
+        "required": [
+          "skill_project_ids",
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
     }
   ]
 }
